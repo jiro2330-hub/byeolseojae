@@ -110,6 +110,7 @@ const paint=anim=>{const pe=$('page');pe.classList.toggle('anim',!!anim);pe.styl
  if(ci===b.ch.length-1&&pg>=np-1)markDone()};
 const head=()=>{const b=cur;return `${b.ch.length>1?`<p class="ch">${ci+1} / ${b.ch.length}장</p>`:''}`+(ci===0&&b.meta?`<h1>${esc(b.title)}</h1><p style="font-size:.8em;opacity:.75">${esc(b.meta.author)}${b.meta.note?' · '+esc(b.meta.note):''}${b.meta.source?`<br><a href="${esc(b.meta.source)}" target="_blank" rel="noopener">원문 출처</a>`:''}</p><hr>`:'')};
 const show=pos=>{const b=cur,c=b.ch[ci];$('ttl').textContent=b.title;applyView();const last=ci===b.ch.length-1;
+ const tx0=c.txt||'';$('rd').classList.toggle('dense',tx0.length>200&&(tx0.match(/ /g)||[]).length/tx0.replace(/[\u1160-\u11ff\s]/g,'').length<.2); // 띄어쓰기가 거의 없는 옛 인쇄본
  $('page').innerHTML=head()+render(c)+(last?`<div class="endc"><p class="done">다 읽었어요</p><button class="pri" id="tohome">서재로 돌아가기</button><button id="again">처음부터 다시 읽기</button></div>`:'')+'<span id="pend"></span>';
  measure();pg=pos==='end'?np-1:typeof pos==='number'?Math.min(np-1,Math.max(0,Math.round(pos*np)-1)):0;
  store.set('p:'+b.id,ci);store.set('n:'+b.id,b.ch.length);store.set('seen:'+b.id,1);store.set('last',b.id);addRecent(b.id);$('favb').textContent=isFav(b.id)?'★':'☆';$('favb').setAttribute('aria-pressed',isFav(b.id));paint(false)};
