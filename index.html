@@ -60,13 +60,62 @@ h2 small{font-size:0.62rem;font-weight:400;color:var(--mute);margin-left:4px}
 .qa button+button{background:#ffe38a}
 .cv{position:relative;display:block;width:50px;aspect-ratio:120/164;border-radius:3px 6px 6px 3px;overflow:hidden;flex:none;background:var(--c,#3c4f8a)}
 .cv img{display:block;width:100%;height:100%;object-fit:cover}
-.book{position:relative;display:block;width:100%;aspect-ratio:120/164;border-radius:3px 8px 8px 3px;overflow:hidden;text-align:left;background:var(--c,#3c4f8a);color:var(--i,#f4efe4);padding:0}
-.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.book .tx{position:absolute;left:14px;right:8px;top:10px;display:flex;flex-direction:column;gap:2px}
-.book .t{font-family:var(--serif);font-weight:700;font-size:0.72rem;line-height:1.28;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.book .k{font-size:0.52rem;line-height:1.35;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.book .fv{position:absolute;right:6px;bottom:8px;font-size:0.8rem;line-height:1;color:#ffe38a;-webkit-text-stroke:.6px #14291d}
-.book .pb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.35)}.book .pb i{display:block;height:100%;background:#ffe38a;width:0}.book .pb.z{display:none}.book .pc{display:none}
+.book{position:relative;display:block;width:100%;aspect-ratio:120/174;border-radius:2px 5px 5px 2px;overflow:hidden;text-align:left;background:var(--c,#2c5a3f);color:#2b2621;padding:0;box-shadow:0 1px 1px rgba(0,0,0,.4),0 6px 12px -4px rgba(0,0,0,.55);font-family:var(--serif)}
+/* 책등 접힘과 종이 결 */
+.book::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(90deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.08) 3px,rgba(255,255,255,.28) 4px,rgba(255,255,255,.05) 6px,rgba(0,0,0,.2) 8px,rgba(0,0,0,0) 13px),linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 38%,rgba(0,0,0,.1) 100%);border-right:1px solid rgba(255,255,255,.25)}
+.book .ar{position:absolute;inset:0;overflow:hidden;background:var(--c)}
+.book img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.book .fr{position:absolute;pointer-events:none;display:none;z-index:1}
+.book .tx{position:absolute;z-index:2;left:15px;right:8px;top:12px;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.book .t{font-weight:700;font-size:0.84rem;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.book.s1 .t{font-size:0.74rem}.book.s2 .t{font-size:0.66rem}
+.book .u{font-size:0.5rem;line-height:1.3;opacity:.85}
+.book .k{font-family:var(--sans);font-size:0.52rem;line-height:1.35;opacity:.9;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book .ft{position:absolute;z-index:2;left:15px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:0.52rem;line-height:1.2;white-space:nowrap}
+.book .y{font-weight:700;letter-spacing:.02em}.book .em{font-size:0.42rem;opacity:.75}
+/* a: 그림 위, 종이 아래 */
+.l-a{background:#f6f0e2}.l-a .ar{bottom:44%}.l-a .tx{top:59.5%}.l-a .t{font-size:0.78rem;-webkit-line-clamp:2}.l-a.s1 .t{font-size:0.7rem}.l-a.s2 .t{font-size:0.62rem}.l-a .ft{justify-content:flex-end}.l-a .em{display:none}.l-a .fr{display:block;left:0;right:0;top:56%;height:3px;background:var(--d)}
+/* a2: 종이 위, 그림 아래 */
+.l-a2{background:#f3ead6}.l-a2 .ar{top:43%}.l-a2 .ft{color:#fff;left:0;right:0;bottom:0;padding:5px 8px 6px 15px;background:var(--d)}.l-a2 .ar{bottom:11%}.l-a2 .tx{top:8px;gap:2px}.l-a2 .t{font-size:0.76rem;-webkit-line-clamp:2}.l-a2.s1 .t{font-size:0.7rem}.l-a2.s2 .t{font-size:0.62rem}
+/* b: 그림 가득, 아래 띠지 */
+.l-b{color:var(--i)}.l-b .ar{bottom:15%}.l-b .ft{left:0;right:0;bottom:0;height:15%;align-items:center;padding:0 8px 0 15px;background:#f6f0e2;color:#2b2621;box-shadow:0 -1px 2px rgba(0,0,0,.35)}
+/* c: 이름표 */
+.l-c .ar{inset:0}.l-c .tx{left:20px;right:12px;top:11px;align-items:center;text-align:center;background:#f8f3e6;padding:9px 6px 8px;outline:1px solid var(--d);outline-offset:-4px}.l-c .t{font-size:0.76rem;-webkit-line-clamp:2}.l-c.s1 .t{font-size:0.66rem}.l-c.s2 .t{font-size:0.58rem}.l-c .ft{left:auto;right:0;bottom:8px;background:#f8f3e6;padding:3px 7px 3px 8px}.l-c .em{display:none}
+/* p, p2: 시집. 천 표지에 작은 그림 창 */
+.l-p,.l-p2{background:var(--d);color:#f7efdc}.l-p[data-v="1"],.l-p2[data-v="1"]{background:#6d2f3a}.l-p[data-v="2"],.l-p2[data-v="2"]{background:#274c5e}.l-p[data-v="3"],.l-p2[data-v="3"]{background:#51603a}.l-p[data-v="4"],.l-p2[data-v="4"]{background:#4a3a66}
+.l-p .fr,.l-p2 .fr{display:block;inset:7px 6px 7px 14px;border:1px solid rgba(247,239,220,.6)}
+.l-p .tx,.l-p2 .tx{left:18px;right:10px;top:15px;align-items:center;text-align:center}.l-p .t,.l-p2 .t{font-size:0.76rem}.l-p.s1 .t,.l-p2.s1 .t{font-size:0.66rem}.l-p.s2 .t,.l-p2.s2 .t{font-size:0.58rem}
+.l-p .ar{left:31%;right:24%;top:54%;bottom:17%}.l-p2 .ar{left:33%;right:26%;top:52%;bottom:auto;aspect-ratio:1;border-radius:50%}
+.l-p .ft,.l-p2 .ft{left:14px;right:6px;bottom:13px;justify-content:center}.l-p .em,.l-p2 .em{display:none}
+/* o: 옛 책. 실로 맨 책과 세로 제목 쪽지 */
+.l-o{background:#b98f52;color:#2b2016}.l-o[data-v="1"]{background:#3a5670}.l-o[data-v="2"]{background:#8d5136}.l-o[data-v="3"]{background:#6f7a55}.l-o[data-v="4"]{background:#4d4a5c}
+.l-o .fr{display:block;left:0;top:0;bottom:0;width:15px;background:repeating-linear-gradient(180deg,transparent 0 calc(20% - 1px),#f4ead2 calc(20% - 1px) 20%),linear-gradient(90deg,transparent 14px,#f4ead2 14px)}
+.l-o .tx{left:22px;top:9px;bottom:9px;right:auto;width:27px;background:#f7efd9;border:1px solid #5a4630;outline:1px solid #f7efd9;padding:8px 0;writing-mode:vertical-rl;align-items:flex-start;justify-content:center;gap:0}
+.l-o .t{display:block;font-size:0.88rem;line-height:1.1;letter-spacing:.08em;white-space:nowrap;overflow:visible}.l-o.s1 .t{font-size:0.72rem}.l-o .u{align-self:flex-end;font-size:0.46rem;line-height:1.1}.l-o .k{display:none}
+.l-o .ar{left:50%;right:7%;top:44%;bottom:19%;border:1px solid rgba(43,32,22,.7);border-radius:1px}
+.l-o .ft{left:50%;right:4px;bottom:9px;color:#fbf3df;justify-content:flex-start}.l-o .em{display:none}.l-o .y{font-size:0.5rem;letter-spacing:0}
+/* n: 신소설. 1900년대 딱지본 */
+.l-n{background:#c8402f;color:#8f1f17}.l-n .fr{display:block;inset:5px 4px 5px 12px;border:2px solid #f6d46b;outline:1px solid #7c1a12}.l-n .ar{left:16px;right:8px;top:9px;bottom:27px}
+.l-n .tx{left:16px;right:8px;top:9px;align-items:center;text-align:center;background:#f9dc7e;padding:6px 4px 5px;border-bottom:2px solid #7c1a12}.l-n .t{font-size:0.8rem;-webkit-line-clamp:2}.l-n.s1 .t{font-size:0.68rem}
+.l-n .ft{left:17px;right:9px;bottom:11px;color:#fff3cf}
+.l-n[data-v="1"],.l-n[data-v="3"]{background:#1f6a63}.l-n[data-v="1"] .t,.l-n[data-v="3"] .t{color:#12423e}
+/* h: 역사. 짙은 천에 금박 */
+.l-h{background:#1d2436;color:#ecd08b}.l-h[data-v="1"]{background:#3b1c1a}.l-h[data-v="2"]{background:#1f3328}.l-h[data-v="3"]{background:#2f2338}.l-h[data-v="4"]{background:#3a2d17}
+.l-h .fr{display:block;inset:6px 5px 6px 13px;border:1px solid #d9b765;outline:1px solid rgba(217,183,101,.5);outline-offset:-4px}
+.l-h .tx{left:19px;right:11px;top:14px;align-items:center;text-align:center}.l-h .t{font-size:0.78rem;-webkit-line-clamp:2}.l-h.s1 .t{font-size:0.66rem}.l-h.s2 .t{font-size:0.6rem}
+.l-h .ar{left:26%;right:17%;top:49%;bottom:17%;border-radius:40px 40px 0 0;border:1px solid #d9b765}
+.l-h .ft{left:13px;right:5px;bottom:12px;justify-content:center}.l-h .em{display:none}
+/* e, e2: 수필·기록. 여백이 넓은 흰 책 */
+.l-e,.l-e2{background:#faf6ec}.l-e .ar{left:42%;right:0;top:53%;bottom:15%}.l-e2 .ar{left:15px;right:40%;top:53%;bottom:15%}.l-e .t,.l-e2 .t{font-size:0.78rem;-webkit-line-clamp:2}.l-e.s1 .t,.l-e2.s1 .t{font-size:0.7rem}.l-e.s2 .t,.l-e2.s2 .t{font-size:0.62rem}.l-e .fr,.l-e2 .fr{display:block;left:15px;top:10px;width:18px;height:3px;background:var(--c)}.l-e .tx,.l-e2 .tx{top:18px}
+/* k: 동화. 흰 테두리 그림책 */
+.l-k{background:#fffdf5}.l-k .ar{left:15px;right:7px;top:29%;bottom:22px;border-radius:10px}.l-k .tx{align-items:center;text-align:center;left:15px;right:7px;top:6px;gap:1px}.l-k .t{font-size:0.76rem;-webkit-line-clamp:2;color:var(--d)}.l-k.s1 .t{font-size:0.64rem}.l-k .ft{bottom:6px}
+/* 좁은 휴대폰 */
+@media(max-width:379px){.book:not(.l-o) .tx .t{font-size:0.66rem}.book.s1:not(.l-o) .tx .t{font-size:0.58rem}.book.s2:not(.l-o) .tx .t{font-size:0.52rem}.book .k{font-size:0.48rem}}
+/* d: 희곡. 무대 막 */
+.l-d{color:#fbeecb}.l-d .ar{top:0;bottom:15%}.l-d .fr{display:block;inset:0 0 15% 0;background:repeating-linear-gradient(90deg,#8e1f24 0 5px,#6f1519 5px 8px,#a52a2f 8px 11px);clip-path:polygon(0 0,100% 0,100% 100%,90% 100%,84% 66%,66% 52%,50% 49%,36% 52%,20% 66%,14% 100%,0 100%)}.l-d .t{font-size:0.78rem}.l-d.s1 .t{font-size:0.66rem}
+.l-d .ft{left:0;right:0;bottom:0;height:15%;align-items:center;padding:0 8px 0 15px;background:#2a0d0f}
+.book .fv{position:absolute;z-index:5;right:5px;top:4px;font-size:0.8rem;line-height:1;color:#ffe38a;-webkit-text-stroke:.6px #14291d}
+.book .pb{position:absolute;z-index:5;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.35)}.book .pb i{display:block;height:100%;background:#ffe38a;width:0}.book .pb.z{display:none}.book .pc{display:none}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .shelf{margin:0 calc(-20px - var(--sar)) 0 calc(-20px - var(--sal))}
@@ -91,6 +140,7 @@ h2 small{font-size:0.62rem;font-weight:400;color:var(--mute);margin-left:4px}
 .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:0.56rem;font-weight:600}
 .hit{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:12px 0}
 .hit .cv{width:38px}.hit b{display:block;font-size:0.68rem;font-weight:600}.hit span span,.hit>span>span{font-size:0.62rem;color:var(--mute)}.hit mark{background:var(--acc);color:#14291d;padding:0 2px;border-radius:2px}
+#tocsrc:empty{display:none}#tocsrc{margin:22px 0 8px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16);font-size:0.6rem;line-height:1.65;color:var(--mute);word-break:keep-all}#tocsrc b{display:block;color:var(--ink);font-size:0.66rem;font-weight:600;margin-bottom:4px}#tocsrc span{display:block}#tocsrc a{display:inline-block;padding:12px 0;color:var(--acc)}
 .note{font-size:0.58rem;color:var(--mute);margin-top:20px;word-break:keep-all}
 .quiet{font-size:0.64rem;color:var(--mute);margin:0;word-break:keep-all}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 24px 4px;margin:0 -20px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -231,7 +281,7 @@ dialog p{margin:0 0 16px;font-size:0.68rem}
 <div class="rbot"><div class="rpos"><span id="pch"></span><span id="pn"></span></div><input type="range" id="pslider" min="1" max="1" value="1" aria-label="쪽 이동">
 <div class="rbtns"><button id="tocb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>목차</button><button id="ttsb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>읽어주기</button><button id="aab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9 5l5 14M6 14h6"/><path d="M15 19l3-8 3 8M16 17h4"/></svg>보기 설정</button></div></div>
 </div>
-<div class="sheet toc" id="toc"><nav><div class="hd"><h3 id="toct">목차</h3><button class="x" data-close aria-label="닫기">×</button></div><p class="sum" id="tocs"></p><div id="tocl"></div></nav></div>
+<div class="sheet toc" id="toc"><nav><div class="hd"><h3 id="toct">목차</h3><button class="x" data-close aria-label="닫기">×</button></div><p class="sum" id="tocs"></p><div id="tocl"></div><div id="tocsrc"></div></nav></div>
 <div class="sheet light" id="aa"><nav><div class="hd"><h3>보기 설정</h3><button class="x" data-close aria-label="닫기">×</button></div>
 <div class="opt"><b>글씨체</b><div class="rw sc"><button class="o" data-k="font" data-v="batang" style="font-family:'Gowun Batang'">고운바탕</button><button class="o" data-k="font" data-v="myeongjo" style="font-family:'Nanum Myeongjo'">나눔명조</button><button class="o" data-k="font" data-v="dodum" style="font-family:'Gowun Dodum'">고운돋움</button><button class="o" data-k="font" data-v="sys" style="font-family:system-ui,sans-serif">휴대폰 기본</button></div></div>
 <div class="opt"><b>글자 크기 <span id="zv"></span></b><div class="rw"><button class="o" id="zm" aria-label="글자 작게">가-</button><input type="range" id="zr" min="0.8" max="1.8" step="0.05" aria-label="글자 크기"><button class="o" id="zp" aria-label="글자 크게">가+</button></div></div>
