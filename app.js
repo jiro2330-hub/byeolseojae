@@ -35,9 +35,10 @@ const hash=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))>>>0;return h};
 const LAY={'장편소설':['a','a2','b'],'단편소설':['b','c','a','a2'],'시':['p','p2'],'고전소설':['o'],'신소설':['n'],'역사':['h'],'수필·기록':['e','e2'],'동화':['k'],'희곡':['d']};
 const layOf=b=>{if(b.sb)return 'b';const m=b.meta;if(!m)return 'e';if(/요즘 말/.test(b.title))return 'a2';const L=LAY[b.cat]||['b','a'];return L[hash(b.title+(b.by||''))%L.length]};
 const yearOf=b=>b.meta&&b.meta.year||'';
-const cover=b=>{const L=layOf(b),y=yearOf(b),m=b.title.match(/^(.+?)\s*\((.+)\)$/),t=m?m[1]:b.title,sub=m?m[2]:'',tn=b.meta&&b.meta.tone||['#2c5a3f','#14291d'],by=b.by&&b.by!=='지은이 모름'?b.by:'';const n=t.length,w=Math.max(...t.split(' ').map(x=>x.length));
- return `<button class="book l-${L}${n>9||w>5?' s2':n>6||w>4?' s1':''}" style="--i:${b.ink||'#f4efe4'};--c:${tn[0]};--d:${tn[1]};--v:${hash(t)%5}" data-v="${hash(t)%5}" data-id="${esc(b.id)}" aria-label="${esc([b.title,b.by,y].filter(Boolean).join(', '))}"><span class="ar">${img(b)}</span><span class="fr"></span><span class="tx"><span class="t">${esc(t)}</span>${sub?`<span class="u">${esc(sub)}</span>`:''}${by||(!b.meta&&!sub)?`<span class="k">${esc(by||b.kind||'')}</span>`:''}</span><span class="ft"><span class="y">${esc(y||(b.meta?'':'집필 자료'))}</span><span class="em">별서재</span></span>${isFav(b.id)?'<span class="fv" aria-label="즐겨찾기">★</span>':''}<span class="pb z"><i></i></span><span class="pc"></span></button>`};
-const li=b=>{const p=pctOf(b);return `<button class="li" data-id="${esc(b.id)}"><span class="cv">${img(b)}</span><span class="g"><span class="s">${esc(b.shelf==='priv'||b.shelf==='related'?'멀티버스':[b.by||b.kind||'세상의 책',yearOf(b)].filter(Boolean).join(' · '))}</span><b>${esc(b.title)}</b>${isSeen(b.id)&&!isDone(b.id)?`<span class="pb"><i style="width:${p}%"></i></span>`:''}</span><span class="pn">${isDone(b.id)?'다 읽음':isSeen(b.id)?p+'%':isFav(b.id)?'★':''}</span></button>`};
+const coverEl=(b,tag)=>{const L=layOf(b),y=yearOf(b),m=b.title.match(/^(.+?)\s*\((.+)\)$/),t=m?m[1]:b.title,sub=m?m[2]:'',tn=b.meta&&b.meta.tone||['#2c5a3f','#14291d'],by=b.by&&b.by!=='지은이 모름'?b.by:'';const n=t.length,w=Math.max(...t.split(' ').map(x=>x.length));
+ return `<${tag} class="book l-${L}${n>9||w>5?' s2':n>6||w>4?' s1':''}" style="--i:${b.ink||'#f4efe4'};--c:${tn[0]};--d:${tn[1]};--v:${hash(t)%5}" data-v="${hash(t)%5}"${tag==='button'?` data-id="${esc(b.id)}" aria-label="${esc([b.title,b.by,y].filter(Boolean).join(', '))}"`:' aria-hidden="true"'}><span class="ar">${img(b)}</span><span class="fr"></span><span class="tx"><span class="t">${esc(t)}</span>${sub?`<span class="u">${esc(sub)}</span>`:''}${by||(!b.meta&&!sub)?`<span class="k">${esc(by||b.kind||'')}</span>`:''}</span><span class="ft"><span class="y">${esc(y||(b.meta?'':'집필 자료'))}</span><span class="em">별서재</span></span>${isFav(b.id)?'<span class="fv" aria-label="즐겨찾기">★</span>':''}<span class="pb z"><i></i></span><span class="pc"></span></${tag}>`};
+const cover=b=>coverEl(b,'button');
+const li=b=>{const p=pctOf(b);return `<button class="li" data-id="${esc(b.id)}"><span class="cv">${coverEl(b,'span')}</span><span class="g"><span class="s">${esc(b.shelf==='priv'||b.shelf==='related'?'멀티버스':[b.by||b.kind||'세상의 책',yearOf(b)].filter(Boolean).join(' · '))}</span><b>${esc(b.title)}</b>${isSeen(b.id)&&!isDone(b.id)?`<span class="pb"><i style="width:${p}%"></i></span>`:''}</span><span class="pn">${isDone(b.id)?'다 읽음':isSeen(b.id)?p+'%':isFav(b.id)?'★':''}</span></button>`};
 const pctOf=b=>{const id=b.id;if(!store.get('seen:'+id,0))return 0;const n=store.get('n:'+id,b.ch?b.ch.length:1),p=store.get('p:'+id,0),f=store.get('f:'+id,0);return Math.min(100,Math.round((p+f)/n*100))};
 
 // ── 책 목록 만들기 (자료가 바뀔 때만; 열어 둔 고전의 장은 유지)
@@ -78,7 +79,7 @@ const allQuotes=()=>[...(priv&&priv.quotes||[]).map(q=>({...q,kind:'저자의 �
 const drawQuote=()=>{const qs=allQuotes();if(!qs.length){$('quote').innerHTML='<p class="qt m">책을 읽다 마음에 든 문장을 담으면 여기에 날마다 떠오릅니다.</p>';return}
  const q=qs[(dayNo()*5+qi)%qs.length],n=q.text.replace(/\s/g,'').length;
  $('quote').innerHTML=`<p class="qt${n>60?' l':n>26?' m':''}">${esc(q.text)}</p><div class="qa"><p class="qs">${esc(q.kind==='저자의 말'?'저자의 말':q.src||q.kind)}</p>${qs.length>1?'<button id="qnext">다른 문장</button>':''}${q.book&&books.find(b=>b.id===q.book)?`<button data-id="${esc(q.book)}">책 펼치기</button>`:''}</div>`};
-document.addEventListener('click',e=>{if(e.target.closest('#qnext')){qi++;drawQuote()}const w=e.target.closest('[data-w]');if(w){worldC=w.dataset.w;draw();scrollTo(0,0);const on=$('worldChips').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}});
+document.addEventListener('click',e=>{if(e.target.closest('#qnext')){qi++;drawQuote()}const w=e.target.closest('[data-w]');if(w){worldC=w.dataset.w;draw();$('scr').scrollTo(0,0);const on=$('worldChips').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}});
 let libF='all';
 const drawLib=()=>{const fav=books.filter(b=>isFav(b.id)),rec=store.get('rec',[]).map(id=>books.find(b=>b.id===id)).filter(Boolean),reading=rec.filter(b=>isSeen(b.id)&&!isDone(b.id)),done=rec.filter(b=>isDone(b.id)).concat(books.filter(b=>isDone(b.id)&&!rec.includes(b)));
  const sec=(t,l,e)=>`<h2>${t} <small>${l.length}권</small></h2>`+(l.length?`<div class="list">${l.map(li).join('')}</div>`:`<p class="quiet">${e}</p>`);
@@ -90,7 +91,7 @@ const drawBooks=()=>{const q=$('bq').value.trim().toLowerCase();const rs=(cat.ro
 const refresh=()=>document.querySelectorAll('.book').forEach(el=>{const b=books.find(x=>x.id===el.dataset.id);if(!b)return;const p=pctOf(b);el.querySelector('.pb').classList.toggle('z',!isSeen(b.id));el.querySelector('.pb i').style.width=p+'%'});
 
 // ── 화면 이동과 뒤로가기 (층: 시트 → 읽기 → 탭)
-const setView=v=>{view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));const tab=v==='refs'?'mv':v;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('vt').textContent=titles[v];document.body.classList.toggle('home',v==='home');const sub=v==='refs'||v==='set';$('vback').hidden=!sub;$('vlogo').hidden=sub;$('setb').hidden=v==='set';scrollTo(0,0);if(v==='search')setTimeout(()=>$('q').focus(),50)};
+const setView=v=>{view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));const tab=v==='refs'?'mv':v;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));$('vt').textContent=titles[v];document.body.classList.toggle('home',v==='home');const sub=v==='refs'||v==='set';$('vback').hidden=!sub;$('vlogo').hidden=sub;$('setb').hidden=v==='set';$('scr').scrollTo(0,0)};
 const go=v=>{if(v===view)return;if(v==='home'){if(history.state&&history.state.t)history.back();else setView('home');return}if(history.state&&history.state.t)history.replaceState({t:v},'');else history.pushState({t:v},'');setView(v)};
 const openSheet=id=>{$(id).classList.add('on');history.pushState({s:id,r:cur&&cur.id,t:history.state&&history.state.t},'')};
 const closeSheetUI=()=>document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));
@@ -104,23 +105,41 @@ const applyView=()=>{const pe=$('page'),rd=$('rd');pe.style.setProperty('--z',S.
  $('zv').textContent=(12.5*S.z).toFixed(1).replace(/\.0$/,'')+'pt';$('zr').value=S.z;
  document.querySelectorAll('#aa [data-k]').forEach(b=>b.classList.toggle('on',String(S[b.dataset.k])===b.dataset.v));$('ttsr').textContent=(+S.rate).toFixed(1)+'배';store.set('view',S);store.set('z',S.z)};
 // 쪽 나누기: 본문을 화면 너비의 단(column)으로 흘리고, 한 단씩 옮겨 보여 준다
-const measure=()=>{const rb=$('rbody'),pe=$('page'),cs=getComputedStyle(rb);const pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);const W=Math.max(120,rb.clientWidth-pl-pr);
- pe.style.width=W+'px';pe.style.columnWidth=W+'px';pe.style.columnGap=(pl+pr)+'px';stepW=W+pl+pr;
- const end=$('pend');np=end?Math.max(1,Math.floor((end.getBoundingClientRect().left-pe.getBoundingClientRect().left+1)/stepW)+1):1};
+// 띄어쓰기가 거의 없는 옛 인쇄본인가
+const isDense=t=>t.length>200&&(t.match(/ /g)||[]).length/t.replace(/[\u1160-\u11ff\s]/g,'').length<.2;
+const pagesIn=(rb,pe,end)=>{const cs=getComputedStyle(rb);const pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);const W=Math.max(120,rb.clientWidth-pl-pr);
+ pe.style.width=W+'px';pe.style.columnWidth=W+'px';pe.style.columnGap=(pl+pr)+'px';const st=W+pl+pr;
+ return [end?Math.max(1,Math.floor((end.getBoundingClientRect().left-pe.getBoundingClientRect().left+1)/st)+1):1,st]};
+const measure=()=>{[np,stepW]=pagesIn($('rbody'),$('page'),$('pend'))};
+// 책 전체 쪽수: 보이지 않는 종이(#pm)에 장마다 앉혀 보고 센다. 긴 책은 읽는 동안 조금씩 세고, 센 결과는 기기에 남긴다
+const TC={key:'',v:[],done:false,job:0};
+const chLen=c=>(c.txt??c.md).length,sum=a=>a.reduce((x,y)=>x+y,0);
+const tcKey=()=>JSON.stringify([cur.ch.length,cur.ch.reduce((a,c)=>a+chLen(c),0),S.z,S.lh,S.font,S.mg,S.al,innerWidth,innerHeight]);
+const countCh=i=>{const c=cur.ch[i],pm=$('pm'),t=c.txt||'';pm.style.cssText=$('page').style.cssText;pm.style.transform='none';pm.classList.toggle('dense',isDense(t));pm.innerHTML=render(c)+(i===cur.ch.length-1?'<div class="endc"></div>':'')+'<span></span>';const n=pagesIn($('rm'),pm,pm.lastElementChild)[0];return n};
+const startCount=()=>{const key=cur.id+tcKey();if(TC.key===key){TC.v[ci]=np;return}
+ const job=++TC.job,b=cur,n=b.ch.length;TC.key=key;TC.done=false;const sv=store.get('tc',{})[b.id];
+ if(sv&&sv.k===tcKey()&&sv.v.length===n){TC.v=sv.v;TC.v[ci]=np;TC.done=true;return}
+ const rate=chLen(b.ch[ci])>1500?chLen(b.ch[ci])/np:Math.max(60,innerWidth*innerHeight/(560*S.z*S.z*S.lh/1.85));TC.v=b.ch.map((c,i)=>i===ci?np:Math.max(1,Math.ceil(chLen(c)/rate)));
+ if(n===1){TC.done=true;return}
+ const real=[];let i=0;const step=()=>{if(job!==TC.job||cur!==b)return;const t0=performance.now();do{real[i]=countCh(i);i++}while(i<n&&performance.now()-t0<14);
+  if(i<n){setTimeout(step,24);return}$('pm').innerHTML='';TC.v=real;TC.v[ci]=np;TC.done=true;const m=store.get('tc',{});delete m[b.id];m[b.id]={k:tcKey(),v:real};const ks=Object.keys(m);ks.slice(0,Math.max(0,ks.length-40)).forEach(k=>delete m[k]);store.set('tc',m);foot();if($('toc').classList.contains('on'))drawToc()};
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(step,60))};
+const absPg=()=>sum(TC.v.slice(0,ci))+pg+1,totPg=()=>sum(TC.v),totTx=()=>(TC.done?'':'약 ')+totPg();
+const foot=()=>{if(!cur||!cur.ch)return;const a=absPg(),t=totPg(),c=cur.ch[ci];$('rfpg').textContent=`${a} / ${totTx()}`;$('pch').textContent=cur.ch.length>1?short(c.t):cur.title;$('pn').textContent=`${a} / ${totTx()}쪽`;const p=$('pslider');p.max=t;p.value=a;p.style.setProperty('--v',(t>1?(a-1)/(t-1)*100:100)+'%')};
+// 책 전체 쪽 번호 → [장, 그 장의 쪽]
+const locate=n=>{let k=n-1,i=0;while(i<TC.v.length-1&&k>=TC.v[i]){k-=TC.v[i];i++}return [i,k]};
 window.__rd=()=>({np,pg,ci,n:cur&&cur.ch?cur.ch.length:0,tts:tts.on});
 const chFrac=()=>np>1?(pg+1)/np:1;
 const paint=anim=>{const pe=$('page');pe.classList.toggle('anim',!!anim);pe.style.transform=`translateX(${-pg*stepW}px)`;
- const b=cur,c=b.ch[ci];const ct=short(c.t);$('pch').textContent=b.ch.length>1?`${ci+1}장, ${ct}`:b.title;$('pn').textContent=`${pg+1} / ${np}쪽`;$('pslider').max=np;$('pslider').value=pg+1;$('pslider').style.setProperty('--v',(np>1?pg/(np-1)*100:100)+'%');
- $('rhead').textContent=b.title;$('rfch').textContent=b.ch.length>1?ct:'';$('rfpg').textContent=`${pg+1} / ${np}`;
+ const b=cur;foot();
  const f=chFrac();store.set('f:'+b.id,f);const cp=store.get('cp:'+b.id,{});if(!(cp[ci]>=f)){cp[ci]=f;store.set('cp:'+b.id,cp)}
  if(ci===b.ch.length-1&&pg>=np-1)markDone()};
-const head=()=>{const b=cur;return `${b.ch.length>1?`<p class="ch">${ci+1} / ${b.ch.length}장</p>`:''}`+(ci===0&&b.meta?`<h1>${esc(b.title)}</h1><p style="font-size:.8em;opacity:.75">${esc(b.meta.author)}${b.meta.year?`<br>${esc(b.meta.year)}${/^\d{4}$/.test(b.meta.year)?'년':''} · ${esc(b.meta.yearNote||'')}${b.meta.edition?`, 여기 실은 판본은 ${esc(b.meta.edition)}년`:''}`:''}${/AI/.test(b.meta.lang||'')?'<br>AI가 요즘 말로 옮긴 글 (사람 검토 전)':''}</p><hr>`:'')};
 const show=pos=>{const b=cur,c=b.ch[ci];$('ttl').textContent=b.title;applyView();const last=ci===b.ch.length-1;
- const tx0=c.txt||'';$('rd').classList.toggle('dense',tx0.length>200&&(tx0.match(/ /g)||[]).length/tx0.replace(/[\u1160-\u11ff\s]/g,'').length<.2); // 띄어쓰기가 거의 없는 옛 인쇄본
- $('page').innerHTML=head()+render(c)+(last?`<div class="endc"><p class="done">다 읽었어요</p><button class="pri" id="tohome">서재로 돌아가기</button><button id="again">처음부터 다시 읽기</button></div>`:'')+'<span id="pend"></span>';
- measure();pg=pos==='end'?np-1:typeof pos==='number'?Math.min(np-1,Math.max(0,Math.round(pos*np)-1)):0;
+ const tx0=c.txt||'';$('page').classList.toggle('dense',isDense(tx0));
+ $('page').innerHTML=render(c)+(last?`<div class="endc"><p class="done">다 읽었어요</p><button class="pri" id="tohome">서재로 돌아가기</button><button id="again">처음부터 다시 읽기</button></div>`:'')+'<span id="pend"></span>';
+ measure();startCount();pg=pos==='end'?np-1:typeof pos==='number'?Math.min(np-1,Math.max(0,Math.round(pos*np)-1)):0;
  store.set('p:'+b.id,ci);store.set('n:'+b.id,b.ch.length);store.set('seen:'+b.id,1);store.set('last',b.id);addRecent(b.id);$('favb').textContent=isFav(b.id)?'★':'☆';$('favb').setAttribute('aria-pressed',isFav(b.id));paint(false)};
-const relayout=()=>{if(!cur||!cur.ch||!$('pend'))return;const f=pg/Math.max(1,np);measure();pg=Math.min(np-1,Math.round(f*np));paint(false)};
+const relayout=()=>{if(!cur||!cur.ch||!$('pend'))return;const f=pg/Math.max(1,np);measure();startCount();pg=Math.min(np-1,Math.round(f*np));paint(false)};
 const next=()=>{if(!cur||!cur.ch)return;if(pg<np-1){pg++;paint(true)}else if(ci<cur.ch.length-1){ci++;show(0)}else tip('마지막 쪽입니다.')};
 const prev=()=>{if(!cur||!cur.ch)return;if(pg>0){pg--;paint(true)}else if(ci>0){ci--;show('end')}else tip('첫 쪽입니다.')};
 const turn=d=>{const was=tts.on;if(was)ttsStop(true);d>0?next():prev();if(was)ttsStart()};
@@ -150,22 +169,24 @@ $('rbody').addEventListener('touchmove',e=>{if(tx==null||!cur||!cur.ch)return;co
 $('rbody').addEventListener('touchend',e=>{if(tx==null||!cur||!cur.ch)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(!drag)return;swiped=Date.now();drag=0;
  if(dx<-50&&(pg<np-1||ci<cur.ch.length-1))turn(1);else if(dx>50&&(pg>0||ci>0))turn(-1);else paint(true)});
 document.addEventListener('keydown',e=>{if(!cur||!cur.ch||document.querySelector('.sheet.on'))return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();turn(1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();turn(-1)}});
-$('pslider').addEventListener('input',()=>{if(!cur)return;pg=+$('pslider').value-1;paint(false)});
-$('pslider').addEventListener('change',()=>{if(tts.on){ttsStop(true);ttsStart()}});
+$('pslider').addEventListener('input',()=>{if(!cur||!cur.ch)return;const p=$('pslider'),n=+p.value,[i,k]=locate(n);p.style.setProperty('--v',(p.max>1?(n-1)/(p.max-1)*100:100)+'%');$('pn').textContent=`${n} / ${totTx()}쪽`;$('pch').textContent=cur.ch.length>1?short(cur.ch[i].t):cur.title;if(i===ci){pg=Math.min(np-1,k);$('page').style.transform=`translateX(${-pg*stepW}px)`}});
+$('pslider').addEventListener('change',()=>{if(!cur||!cur.ch)return;const [i,k]=locate(+$('pslider').value),was=tts.on;if(was)ttsStop(true);if(i!==ci){ci=i;show(0)}pg=Math.min(np-1,k);paint(false);if(was)ttsStart()});
 $('back').onclick=closeReader;
 $('favb').onclick=()=>{if(!cur)return;const v=!isFav(cur.id);store.set('fav:'+cur.id,v?1:0);$('favb').textContent=v?'★':'☆';$('favb').setAttribute('aria-pressed',v);tip(v?'서재의 즐겨찾기에 넣었습니다.':'즐겨찾기에서 뺐습니다.')};
 // 목차: 장마다 시작 쪽(책 전체 기준)과 읽은 정도
-let tocCache={};
-const countPages=()=>{const key=JSON.stringify([cur.id,S,innerWidth,innerHeight]);if(tocCache.key===key&&!tocCache.big)return tocCache.v;const pe=$('page'),keep=pe.innerHTML,kt=pe.style.transform,kp=pg,knp=np;const v=[];
- const len=c=>(c.txt??c.md).length,big=cur.ch.reduce((a,c)=>a+len(c),0)>60000;const rate=big?(()=>{const L=len(cur.ch[ci]);return L>1500?Math.max(40,L/np):Math.max(60,(innerWidth*innerHeight)/(560*S.z*S.z*S.lh/1.85))})():0;
- const save=ci;if(big)for(let i=0;i<cur.ch.length;i++)v.push(i===ci?np:Math.max(1,Math.ceil(len(cur.ch[i])/rate)));else for(let i=0;i<cur.ch.length;i++){ci=i;pe.innerHTML=head()+render(cur.ch[i])+(i===cur.ch.length-1?'<div class="endc"></div>':'')+'<span id="pend"></span>';measure();v.push(np)}ci=save;pe.innerHTML=keep;measure();pg=kp;np=knp;pe.style.transform=kt;tocCache={key,v,big};return v};
-$('tocb').onclick=()=>{const pc=countPages(),cp=store.get('cp:'+cur.id,{});let start=1;const total=pc.reduce((a,b)=>a+b,0);const curAbs=pc.slice(0,ci).reduce((a,b)=>a+b,0)+pg+1;
- $('toct').textContent=cur.title;$('tocs').textContent=`지금 ${curAbs}쪽 / 전체 ${tocCache.big?'약 ':''}${total}쪽, 지금 글씨 크기 기준`;
+const drawToc=()=>{const pc=TC.v,cp=store.get('cp:'+cur.id,{});let start=1;
+ $('tocs').textContent=`지금 ${absPg()}쪽 / 전체 ${totTx()}쪽, 지금 글씨 크기 기준`;
  $('tocl').innerHTML=cur.ch.map((c,i)=>{const s=start;start+=pc[i];const f=i===ci?Math.max(cp[i]||0,chFrac()):(cp[i]||0);const pct=Math.round(f*100);const stt=i===ci?'읽는 중':pct>=100?'다 읽음':pct>0?pct+'% 읽음':'';
   return `<button class="it${i===ci?' cur':''}" data-i="${i}"><b>${/^\s*\d/.test(c.t)?'':(i+1)+'. '}${esc(c.t)}</b><em>${s}쪽</em>${stt?`<span class="st2">${stt}${i===ci?` · ${pg+1}/${pc[i]}쪽`:''}</span>`:''}<span class="bar2"><i style="width:${pct}%"></i></span></button>`}).join('');
  // 출처와 저작권 안내는 목차 맨 아래에 둔다
  const mt=cur.meta;$('tocsrc').innerHTML=mt&&(mt.note||mt.source)?`<b>출처</b>${mt.note?`<span>${esc(mt.note)}</span>`:''}${mt.source?`<a href="${esc(mt.source)}" target="_blank" rel="noopener">원문 보러 가기 ↗</a>`:''}`:'';
- openSheet('toc');requestAnimationFrame(()=>{const c=$('tocl').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})})};
+ // 책 정보
+ const m=mt||{},rows=[['지은이',m.author||(mt?'':cur.kind||'')],['연도',m.year?m.year+(/^\d{4}$/.test(m.year)?'년':'')+(m.yearNote?` · ${m.yearNote}`:''):''],['실은 판본',m.edition?m.edition+'년 판본':''],['분류',cur.cat||cur.shelf==='priv'&&cur.kind||''],['옮긴이',/AI/.test(m.lang||'')?'클로드 AI. 요즘 말로 옮긴 글이며 사람이 검토하지 않았습니다':''],['분량',`${cur.ch.length>1?cur.ch.length+'장, ':''}${totTx()}쪽`]];
+ $('binfo').innerHTML=`<div class="bc">${coverEl(cur,'span')}</div><h4>${esc(cur.title)}</h4><dl>${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`};
+const tocTab=k=>{$('toc').dataset.t=k;document.querySelectorAll('#toc [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));$('toc').querySelector('nav').scrollTop=0;if(k==='toc')requestAnimationFrame(()=>{const c=$('tocl').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})})};
+document.querySelectorAll('#toc [data-tab]').forEach(b=>b.onclick=()=>tocTab(b.dataset.tab));
+const openToc=k=>{if(!cur||!cur.ch)return;drawToc();openSheet('toc');tocTab(k)};
+$('tocb').onclick=()=>openToc('toc');$('infob').onclick=()=>openToc('info');
 $('aab').onclick=()=>{applyView();openSheet('aa')};
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{const it=e.target.closest('.it');if(it){const i=+it.dataset.i;history.back();setTimeout(()=>{const was=tts.on;ttsStop(true);ci=i;show(0);$('rd').classList.add('hb');if(was)ttsStart()},0);return}if(e.target===sh||e.target.closest('[data-close]'))history.back()}));
 $('aa').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S[k]=/^[\d.]+$/.test(v)?+v:v;applyView();if(k==='rate'){if(tts.on){ttsStop(true);ttsStart()}}else relayout()});
@@ -241,10 +262,16 @@ $('ssaveb').onclick=async()=>{const pages=pending.filter(p=>p.text&&p.text.trim(
  const saved=checkPriv(await idb.get('priv'));if(saved)priv=saved;else if(await idb.get('priv'))await idb.del('priv');
  build();draw();history.replaceState({},'');
 })();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let fresh=0;const tryLoad=()=>{if(fresh&&!cur&&!$('scan').classList.contains('on'))location.reload()};navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){fresh=1;tryLoad()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{});tryLoad()}})}).catch(()=>{})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 // 화면 확대·축소 막기 (아이폰은 viewport 설정을 무시할 때가 있어 손짓도 직접 막는다). 글자 크기는 보기 설정에서 바꾼다
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+const isTx=e=>e&&e.matches&&e.matches('input[type=text],input[type=search],input:not([type]),textarea');
+document.addEventListener('focusin',e=>{if(isTx(e.target))document.body.classList.add('kb')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTx(document.activeElement)){document.body.classList.remove('kb');window.scrollTo(0,0)}},60));
+// 홈에서는 제목 줄이 내용과 함께 올라간다
+{const scr=document.getElementById('scr'),bar=document.getElementById('bar'),barY=()=>{bar.style.transform=document.body.classList.contains('home')?`translateY(${-scr.scrollTop}px)`:''};
+scr.addEventListener('scroll',barY,{passive:true});new MutationObserver(barY).observe(document.body,{attributes:true,attributeFilter:['class']})}
