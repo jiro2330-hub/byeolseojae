@@ -13,3 +13,5 @@
 ## 사용한 오픈소스
 - tesseract.js 5.1.1 (Apache-2.0) — `lib/ocr/`
 - marked 4.3.0 (MIT), DOMPurify 3.0.6 (Apache-2.0/MPL-2.0) — `lib/`
+- 고운바탕·고운돋움, 나눔명조 (SIL OFL 1.1) — `lib/fonts/`
+- Noto Serif KR 옛한글 자모 부분 글꼴 (SIL OFL 1.1) — `lib/fonts/old-hangul/`
