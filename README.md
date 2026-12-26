@@ -15,3 +15,6 @@
 - marked 4.3.0 (MIT), DOMPurify 3.0.6 (Apache-2.0/MPL-2.0) — `lib/`
 - 고운바탕·고운돋움, 나눔명조 (SIL OFL 1.1) — `lib/fonts/`
 - Noto Serif KR 옛한글 자모 부분 글꼴 (SIL OFL 1.1) — `lib/fonts/old-hangul/`
+
+## 본문 출처
+`texts/`의 본문은 저작권 보호기간이 끝난 작품이며, 대부분 [위키문헌](https://ko.wikisource.org)에서 가져와 장을 나누고 꾸밈 기호를 지웠습니다. 위키문헌 본문은 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko)에 따라 같은 조건으로 제공합니다. 책마다 원문 주소는 앱의 첫 쪽과 `data/catalog.json`에 있습니다.
