@@ -235,3 +235,7 @@ $('ssaveb').onclick=async()=>{const pages=pending.filter(p=>p.text&&p.text.trim(
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
+// 화면 확대·축소 막기 (아이폰은 viewport 설정을 무시할 때가 있어 손짓도 직접 막는다). 글자 크기는 보기 설정에서 바꾼다
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});

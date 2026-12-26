@@ -1,5 +1,5 @@
 // 캐시 이름: 앱 파일을 바꾸면 숫자를 올린다
-const SHELL='mvs-shell-v9', TEXTS='mvs-texts-v1';
+const SHELL='mvs-shell-v10', TEXTS='mvs-texts-v1';
 const CORE=['./','index.html','app.js','manifest.json','icon.svg','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','lib/marked.min.js','lib/purify.min.js','lib/fonts/fonts.css','data/catalog.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!==TEXTS).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
