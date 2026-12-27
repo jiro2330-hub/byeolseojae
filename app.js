@@ -32,7 +32,7 @@ const markDone=()=>{if(cur&&!isDone(cur.id)){store.set('done:'+cur.id,1);tip('�
 const img=b=>b.cv?`<img src="covers/${esc(b.cv)}.svg" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:'';
 // 표지 꾸밈새: 분류에 따라 실제 책처럼 다른 판형을 쓴다. 같은 책은 늘 같은 표지가 나온다
 const hash=t=>{let h=7;for(const c of t)h=(h*31+c.codePointAt(0))>>>0;return h};
-const LAY={'장편소설':['a','a2','b'],'단편소설':['b','c','a','a2'],'시':['p','p2'],'고전소설':['o'],'신소설':['n'],'역사':['h'],'수필·기록':['e','e2'],'동화':['k'],'희곡':['d']};
+const LAY={'장편소설':['a','a2','b'],'단편소설':['b','c','a','a2'],'시':['p','p2'],'고전소설':['o'],'신소설':['n'],'역사':['h'],'수필·기록':['e','e2'],'동화':['k'],'희곡':['d'],'서양 고전':['c'],'동양 고전':['c']};
 const layOf=b=>{if(b.sb)return 'b';const m=b.meta;if(!m)return 'e';if(/요즘 말/.test(b.title))return 'a2';const L=LAY[b.cat]||['b','a'];return L[hash(b.title+(b.by||''))%L.length]};
 const yearOf=b=>b.meta&&b.meta.year||'';
 const coverEl=(b,tag)=>{const L=layOf(b),y=yearOf(b),m=b.title.match(/^(.+?)\s*\((.+)\)$/),t=m?m[1]:b.title,sub=m?m[2]:'',tn=b.meta&&b.meta.tone||['#2c5a3f','#14291d'],by=b.by&&b.by!=='지은이 모름'?b.by:'';const n=t.length,w=Math.max(...t.split(' ').map(x=>x.length));
@@ -176,12 +176,13 @@ $('favb').onclick=()=>{if(!cur)return;const v=!isFav(cur.id);store.set('fav:'+cu
 // 목차: 장마다 시작 쪽(책 전체 기준)과 읽은 정도
 const drawToc=()=>{const pc=TC.v,cp=store.get('cp:'+cur.id,{});let start=1;
  $('tocs').textContent=`지금 ${absPg()}쪽 / 전체 ${totTx()}쪽, 지금 글씨 크기 기준`;
+ const nn=cur.ch.filter(c=>/^\s*\d+[.장]/.test(c.t)).length*2>cur.ch.length; // 책이 스스로 번호를 매겼으면 덧붙이지 않는다
  $('tocl').innerHTML=cur.ch.map((c,i)=>{const s=start;start+=pc[i];const f=i===ci?Math.max(cp[i]||0,chFrac()):(cp[i]||0);const pct=Math.round(f*100);const stt=i===ci?'읽는 중':pct>=100?'다 읽음':pct>0?pct+'% 읽음':'';
-  return `<button class="it${i===ci?' cur':''}" data-i="${i}"><b>${/^\s*\d/.test(c.t)?'':(i+1)+'. '}${esc(c.t)}</b><em>${s}쪽</em>${stt?`<span class="st2">${stt}${i===ci?` · ${pg+1}/${pc[i]}쪽`:''}</span>`:''}<span class="bar2"><i style="width:${pct}%"></i></span></button>`}).join('');
+  return `<button class="it${i===ci?' cur':''}" data-i="${i}"><b>${nn||/^\s*\d/.test(c.t)?'':(i+1)+'. '}${esc(c.t)}</b><em>${s}쪽</em>${stt?`<span class="st2">${stt}${i===ci?` · ${pg+1}/${pc[i]}쪽`:''}</span>`:''}<span class="bar2"><i style="width:${pct}%"></i></span></button>`}).join('');
  // 출처와 저작권 안내는 목차 맨 아래에 둔다
  const mt=cur.meta;$('tocsrc').innerHTML=mt&&(mt.note||mt.source)?`<b>출처</b>${mt.note?`<span>${esc(mt.note)}</span>`:''}${mt.source?`<a href="${esc(mt.source)}" target="_blank" rel="noopener">원문 보러 가기 ↗</a>`:''}`:'';
  // 책 정보
- const m=mt||{},rows=[['지은이',m.author||(mt?'':cur.kind||'')],['연도',m.year?m.year+(/^\d{4}$/.test(m.year)?'년':'')+(m.yearNote?` · ${m.yearNote}`:''):''],['실은 판본',m.edition?m.edition+'년 판본':''],['분류',cur.cat||cur.shelf==='priv'&&cur.kind||''],['옮긴이',/AI/.test(m.lang||'')?'클로드 AI. 요즘 말로 옮긴 글이며 사람이 검토하지 않았습니다':''],['분량',`${cur.ch.length>1?cur.ch.length+'장, ':''}${totTx()}쪽`]];
+ const m=mt||{},rows=[['지은이',m.author||(mt?'':cur.kind||'')],['연도',m.year?m.year+(/^\d{4}$/.test(m.year)?'년':'')+(m.yearNote?` · ${m.yearNote}`:''):''],['실은 판본',m.edition?m.edition+'년 판본':''],['분류',cur.cat||cur.shelf==='priv'&&cur.kind||''],['옮긴이',/AI/.test(m.lang||'')?`클로드 AI. ${(/원문 ([가-힣]+)/.exec(m.lang)||[])[1]?RegExp.$1+' 원문에서 우리말로':'요즘 말로'} 옮긴 글이며 사람이 검토하지 않았습니다`:''],['분량',`${cur.ch.length>1?cur.ch.length+'장, ':''}${totTx()}쪽`]];
  $('binfo').innerHTML=`<div class="bc">${coverEl(cur,'span')}</div><h4>${esc(cur.title)}</h4><dl>${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`};
 const tocTab=k=>{$('toc').dataset.t=k;document.querySelectorAll('#toc [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));$('toc').querySelector('nav').scrollTop=0;if(k==='toc')requestAnimationFrame(()=>{const c=$('tocl').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})})};
 document.querySelectorAll('#toc [data-tab]').forEach(b=>b.onclick=()=>tocTab(b.dataset.tab));
@@ -275,3 +276,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTx(document.activ
 // 홈에서는 제목 줄이 내용과 함께 올라간다
 {const scr=document.getElementById('scr'),bar=document.getElementById('bar'),barY=()=>{bar.style.transform=document.body.classList.contains('home')?`translateY(${-scr.scrollTop}px)`:''};
 scr.addEventListener('scroll',barY,{passive:true});new MutationObserver(barY).observe(document.body,{attributes:true,attributeFilter:['class']})}
+// 화면 높이: 실제로 보이는 높이를 재서 맞춘다. 100vh로 고정하면 휴대폰 아래 조작 막대만큼 잘린다
+{const fit=()=>{if(document.body.classList.contains('kb'))return;const v=window.visualViewport;const h=Math.floor(v&&Math.abs(v.scale-1)<.01?Math.min(innerHeight,v.height):innerHeight);if(h>200)document.documentElement.style.setProperty('--vh',h+'px')};
+const again=()=>{fit();[120,400,1000].forEach(t=>setTimeout(fit,t))};again();
+['resize','orientationchange','pageshow','focusout'].forEach(t=>addEventListener(t,again));if(window.visualViewport)visualViewport.addEventListener('resize',fit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()})}
